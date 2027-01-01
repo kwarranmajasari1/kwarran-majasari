@@ -33,6 +33,7 @@
         if (ctx.basi() || !d) return;
         var p = d.profil || {};
         Shell.perbaruiFooter(p);
+        if (p.logo_url !== undefined) Shell.terapkanLogo(p.logo_url);
 
         var heroBg = p.hero_background_jpg
           ? '<img class="hero-bg-img" src="' + esc(p.hero_background_jpg) + '" alt="">'
@@ -92,6 +93,7 @@
         if (ctx.basi() || !d) return;
         var p = d.profil || {};
         Shell.perbaruiFooter(p);
+        if (p.logo_url !== undefined) Shell.terapkanLogo(p.logo_url);
 
         var misiItems = String(p.misi || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
         var misiHtml = misiItems.length

@@ -506,6 +506,7 @@
     terapkanBoot: function (b) {
       this.boot = b;
       this.me = b.me;
+      if (b.branding && b.branding.logo_url !== undefined) Shell.terapkanLogo(b.branding.logo_url);
       try {
         sessionStorage.setItem('kw_boot', JSON.stringify(b));
         sessionStorage.setItem('kw_me', JSON.stringify(b.me));
@@ -734,7 +735,7 @@
           + '    <div><h4>Media Sosial</h4><div class="social-row"><a id="ft-ig" class="social-btn" href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">' + ikon('instagram', 18) + '</a><a id="ft-yt" class="social-btn" href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">' + ikon('youtube', 18) + '</a><a id="ft-web" class="social-btn" href="#/" aria-label="Website">' + ikon('globe', 18) + '</a></div></div>'
           + '    <div><h4>Navigasi</h4><ul><li><a href="#/">Beranda</a></li><li><a href="#/profil">Profil Organisasi</a></li><li><a href="#/berita">Berita & Kegiatan</a></li><li><a href="#/arsip">Arsip Dokumen</a></li></ul></div>'
           + '  </div>'
-          + '  <div class="footer-bottom">© ' + new Date().getFullYear() + ' Kwartir Ranting Gerakan Pramuka Kecamatan Majasari, Kabupaten Pandeglang.</div>'
+          + '  <div class="footer-bottom" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><span>© ' + new Date().getFullYear() + ' Kwartir Ranting Gerakan Pramuka Kecamatan Majasari, Kabupaten Pandeglang.</span><span class="row"><a href="./privacy.html">Kebijakan Privasi</a> · <a href="./terms.html">Syarat &amp; Ketentuan</a></span></div>'
           + '</div></footer>';
 
         var openBtn = document.getElementById('btn-drawer-open');
@@ -749,6 +750,7 @@
         PWA.sinkronTombol();
       }
 
+      this.terapkanLogo(this.logoTersimpan());
       document.querySelectorAll('[data-nav]').forEach(function (a) {
         a.classList.toggle('active', a.getAttribute('data-nav') === aktifId);
       });
@@ -794,7 +796,23 @@
       }
 
       this.gambarMenuAdmin(aktifId);
+      this.terapkanLogo(this.logoTersimpan());
       return document.getElementById('view-host');
+    },
+    logoTersimpan: function () {
+      try { return sessionStorage.getItem('kw_logo') || ''; } catch (e) { return ''; }
+    },
+    terapkanLogo: function (url) {
+      if (url === undefined || url === null) return;
+      try { sessionStorage.setItem('kw_logo', url); } catch (e) {}
+      var html20 = url ? '<img src="' + esc(url) + '" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : ikon('logo', 20);
+      var html30 = url ? '<img src="' + esc(url) + '" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:16px">' : ikon('logo', 30);
+      document.querySelectorAll('.brand-badge').forEach(function (el) { el.innerHTML = html20; });
+      document.querySelectorAll('.login-logo').forEach(function (el) { el.innerHTML = html30; });
+      if (url) {
+        var fav = document.querySelector('link[rel="icon"]');
+        if (fav) fav.href = url;
+      }
     },
     gambarMenuAdmin: function (aktifId) {
       var me = Sesi.me || { nama: 'Admin', peran: 'Editor' };

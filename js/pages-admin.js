@@ -29,7 +29,7 @@
 
         ctx.el.innerHTML = ''
           + '<div class="login-shell"><div class="card login-card">'
-          + '  <div class="login-logo">' + ikon('logo', 30) + '</div>'
+          + '  <div class="login-logo">' + (Shell.logoTersimpan() ? '<img src="' + esc(Shell.logoTersimpan()) + '" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:16px">' : ikon('logo', 30)) + '</div>'
           + '  <h1>Panel Admin</h1>'
           + '  <p>Portal Resmi Kwarran Majasari<br><span class="text-sm">Khusus email terdaftar sebagai Super Admin atau Editor.</span></p>'
           + (API.demoMode ? '<div class="badge badge-warn mb-2" style="white-space:normal;text-align:left">' + ikon('alert-circle', 15) + ' Mode Pratinjau aktif. Hubungkan backend GAS di <code>js/config.js</code> untuk login admin asli.</div>' : '')
@@ -284,6 +284,7 @@
         var profilBody = !isSuper()
           ? '<p class="text-muted">Bagian ini hanya dapat diubah oleh <strong>Super Admin</strong>.</p>'
           : '<form id="form-profil">'
+            + '<div class="field"><label>Logo Organisasi (PNG/JPG — tampil di Header, Dashboard &amp; Login)</label><input class="input" type="file" name="file_logo" accept="image/*">' + (profil.logo_url ? '<img class="img-preview" style="max-height:96px;width:96px;object-fit:contain" src="' + esc(profil.logo_url) + '" alt="Logo">' : '') + '</div>'
             + '<div class="grid-2">'
             + '  <div class="field"><label>Background Hero (JPG)</label><input class="input" type="file" name="file_hero" accept="image/*">' + (profil.hero_background_jpg ? '<img class="img-preview" src="' + esc(profil.hero_background_jpg) + '" alt="Hero">' : '') + '</div>'
             + '  <div class="field"><label>Gambar Struktur Organisasi (JPG)</label><input class="input" type="file" name="file_struktur" accept="image/*">' + (profil.struktur_organisasi_jpg ? '<img class="img-preview" src="' + esc(profil.struktur_organisasi_jpg) + '" alt="Struktur">' : '') + '</div>'
@@ -440,7 +441,8 @@
           Promise.all([
             bacaFileBase64(fp.file_hero.files[0], 5),
             bacaFileBase64(fp.file_struktur.files[0], 6),
-            bacaFileBase64(fp.file_sambutan.files[0], 5)
+            bacaFileBase64(fp.file_sambutan.files[0], 5),
+            bacaFileBase64(fp.file_logo.files[0], 3)
           ]).then(function (files) {
             var data = {
               hero_badge: fp.hero_badge.value.trim(),
@@ -459,10 +461,14 @@
             if (files[0]) payload.upload_hero_background_jpg = files[0];
             if (files[1]) payload.upload_struktur_organisasi_jpg = files[1];
             if (files[2]) payload.upload_sambutan_foto = files[2];
+            if (files[3]) payload.upload_logo_url = files[3];
             return T('admin.simpanProfil', payload, { sesudah: [['admin.profil', {}]] });
           }).then(function (r) {
             Toast.sukses(r.pesan || 'Profil disimpan.');
             ctx.muatUlang(true);
+            Q('publik.beranda', {}, { paksa: true }).then(function (b) {
+              if (b && b.profil) Shell.terapkanLogo(b.profil.logo_url);
+            }).catch(function () {});
           }).catch(function (err) {
             Toast.error(err.message);
           }).finally(function () {
