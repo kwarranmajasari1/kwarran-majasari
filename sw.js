@@ -3,19 +3,19 @@
  * Cache aset statis saja (cache-first + segarkan di latar).
  * ATURAN WAJIB: Respons API Google Apps Script TIDAK PERNAH di-cache SW.
  */
-var CACHE_NAME = 'kwarran-majasari-v1.0.1';
+var CACHE_NAME = 'kwarran-majasari-v1.0.2';
 var ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './css/style.css?v=1.0.1',
-  './js/config.js?v=1.0.1',
-  './js/ikon.js?v=1.0.1',
-  './js/core.js?v=1.0.1',
-  './js/pages-public.js?v=1.0.1',
-  './js/pages-admin.js?v=1.0.1'
+  './css/style.css?v=1.0.2',
+  './js/config.js?v=1.0.2',
+  './js/ikon.js?v=1.0.2',
+  './js/core.js?v=1.0.2',
+  './js/pages-public.js?v=1.0.2',
+  './js/pages-admin.js?vv=1.0.2'
 ];
 
 self.addEventListener('install', function (e) {
